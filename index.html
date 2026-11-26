@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finnish personal identity code: check and create</title>
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--ink:#16202e;--mute:#566274;--line:#cdd5df;--accent:#0b4ea2;--ok:#17703a;--okbg:#e4f4ea;--bad:#a3281d;--badbg:#fbe9e7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161f;--surface:#18212d;--ink:#e8edf3;--mute:#9aa7b8;--line:#2d3a4a;--accent:#7fb2ff;--ok:#6fd49a;--okbg:#163326;--bad:#ff9b8f;--badbg:#3a1d1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161f;--surface:#18212d;--ink:#e8edf3;--mute:#9aa7b8;--line:#2d3a4a;--accent:#7fb2ff;--ok:#6fd49a;--okbg:#163326;--bad:#ff9b8f;--badbg:#3a1d1a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3","Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+h1{font:700 2rem/1.15 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+h2{font:600 1.25rem/1.3 "Source Serif 4",Georgia,serif;margin:0 0 10px}
+p{margin:0 0 10px}.lead{color:var(--mute);max-width:62ch}
+section{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px;margin-top:22px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+.hint{font-weight:400;color:var(--mute);font-size:.9rem}
+input[type=text],select{width:100%;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+.radios{display:flex;gap:18px;padding:8px 0}.radios label{display:inline-flex;gap:6px;margin:0;font-weight:400}
+button{margin-top:16px;padding:10px 18px;font:600 1rem inherit;font-family:inherit;color:#fff;background:var(--accent);border:0;border-radius:4px;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button{color:#0a1626}}
+.result{margin-top:16px;padding:12px 14px;border-radius:4px;border-left:5px solid var(--line);background:var(--bg)}
+.result.ok{background:var(--okbg);border-color:var(--ok)}.result.bad{background:var(--badbg);border-color:var(--bad)}
+.result b.v{font-size:1.1rem}.result dl{margin:8px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:2px 14px}
+dt{color:var(--mute)}dd{margin:0}
+.big{font:700 1.8rem/1 "Source Serif 4",Georgia,serif;letter-spacing:.04em}
+.tests{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+ul{margin:6px 0 0;padding-left:20px}code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+</style>
+</head>
+<body>
+<main>
+<h1>Finnish personal identity code</h1>
+<p class="lead">Check an existing code, or build a new one from a birth date, sex and individual number. Format: <code>DDMMYYCZZZQ</code>, where C is the century sign, ZZZ the individual number and Q the check character.</p>
+
+<section id="s1">
+<h2>1. Check a personal identity code</h2>
+<label for="pin">Identity code <span class="hint">11 characters, for example 131052-308T</span></label>
+<input type="text" id="pin" maxlength="11" autocomplete="off" spellcheck="false" value="131052-308T">
+<label for="ref">Calculate age on <span class="hint">DD/MM/YYYY, today by default</span></label>
+<input type="text" id="ref" maxlength="10" autocomplete="off" placeholder="DD/MM/YYYY">
+<button id="check" type="button">Check code</button>
+<div id="out1" class="result" aria-live="polite" hidden></div>
+</section>
+
+<section id="s2">
+<h2>2. Create the check character</h2>
+<p><b>Quick:</b> enter the first ten characters (<code>DDMMYYCZZZ</code>) and get the check character.</p>
+<label for="part">Initial part <span class="hint">for example 131052-308</span></label>
+<input type="text" id="part" maxlength="10" autocomplete="off" spellcheck="false" value="131052-308">
+<button id="gen1" type="button">Get check character</button>
+<div id="out2" class="result" aria-live="polite" hidden></div>
+
+<h2 style="margin-top:28px">Or build a full code step by step</h2>
+<div class="row">
+<div><label for="dob">Birth date <span class="hint">DD/MM/YYYY</span></label>
+<input type="text" id="dob" maxlength="10" autocomplete="off" placeholder="13/10/1952"></div>
+<div><label for="num">Individual number <span class="hint">2 to 899</span></label>
+<input type="text" id="num" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="308"></div>
+</div>
+<label>Sex</label>
+<div class="radios" role="radiogroup" aria-label="Sex">
+<label><input type="radio" name="sex" value="F" checked> Female (F), even number</label>
+<label><input type="radio" name="sex" value="M"> Male (M), odd number</label>
+</div>
+<label for="sign">Century sign <span class="hint">chosen from the birth year unless you override it</span></label>
+<select id="sign">
+<option value="auto" selected>Automatic from birth year</option>
+<option value="+">+ (1800–1899)</option><option value="-">- (1900–1999)</option><option value="A">A (2000–2099)</option>
+</select>
+<button id="gen2" type="button">Create identity code</button>
+<div id="out3" class="result" aria-live="polite" hidden></div>
+</section>
+
+<section>
+<h2>How the check works</h2>
+<ul>
+<li>The date part DDMMYY is checked by its own function, including month lengths and leap years (1900 is not a leap year, 2000 is).</li>
+<li>The century sign gives the century: + is 1800s, - is 1900s, A is 2000s. Newer signs (Y X W V U for 1900s, B C D E F for 2000s) are also accepted when checking.</li>
+<li>The individual number must be 002–899. Odd means male, even means female.</li>
+<li>The check character: join DDMMYY and ZZZ into a nine-digit number, divide by 31 and take the remainder. The remainder is the position in <code>0123456789ABCDEFHJKLMNPRSTUVWXY</code>.</li>
+</ul>
+</section>
+
+<section class="tests">
+<h2>Test cases</h2>
+<table id="tests"><thead><tr><th>Input</th><th>Expected</th><th>Result</th><th></th></tr></thead><tbody></tbody></table>
+</section>
+</main>
+
+<script>
+const CODES = "0123456789ABCDEFHJKLMNPRSTUVWXY";
+const SIGN_CENTURY = {"+":1800,"-":1900,"Y":1900,"X":1900,"W":1900,"V":1900,"U":1900,"A":2000,"B":2000,"C":2000,"D":2000,"E":2000,"F":2000};
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function isLeapYear(y){ return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+function daysInMonth(m, y){ return [31, isLeapYear(y) ? 29 : 28, 31,30,31,30,31,31,30,31,30,31][m - 1]; }
+function pad(n, w){ return String(n).padStart(w || 2, "0"); }
+
+/* Front part check: ddmmyy plus century sign -> full date */
+function checkDatePart(ddmmyy, sign){
+  if (!/^\d{6}$/.test(ddmmyy)) return {ok:false, error:"The date part must be six digits (DDMMYY)."};
+  if (!(sign in SIGN_CENTURY)) return {ok:false, error:"Century sign “" + sign + "” is not valid. Use +, - or A."};
+  const d = +ddmmyy.slice(0,2), m = +ddmmyy.slice(2,4), y = SIGN_CENTURY[sign] + +ddmmyy.slice(4,6);
+  if (m < 1 || m > 12) return {ok:false, error:"Month is wrong: " + pad(m) + " is not between 01 and 12."};
+  const max = daysInMonth(m, y);
+  if (d < 1 || d > max) return {ok:false, error:"Day is wrong: " + MONTHS[m-1] + " " + y + " has " + max + " days, not " + pad(d) + "."};
+  return {ok:true, d, m, y};
+}
+
+function checkChar(ddmmyy, zzz){ return CODES[+(ddmmyy + zzz) % 31]; }
+
+/* Date helpers */
+function parseDMY(text){
+  const t = text.trim(), p = t.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!p) return {ok:false, error:"Use the format DD/MM/YYYY, for example 13/10/1952."};
+  const d = +p[1], m = +p[2], y = +p[3];
+  if (m < 1 || m > 12) return {ok:false, error:"Month must be 01–12."};
+  if (y < 1800 || y > 2099) return {ok:false, error:"Year must be between 1800 and 2099."};
+  if (d < 1 || d > daysInMonth(m, y)) return {ok:false, error:"Day is wrong: " + MONTHS[m-1] + " " + y + " has " + daysInMonth(m, y) + " days."};
+  return {ok:true, d, m, y};
+}
+function ageBetween(b, r){
+  let y = r.y - b.y, m = r.m - b.m, d = r.d - b.d;
+  if (d < 0){ const pm = r.m === 1 ? 12 : r.m - 1, py = r.m === 1 ? r.y - 1 : r.y; m--; d += daysInMonth(pm, py); }
+  if (m < 0){ y--; m += 12; }
+  return {years:y, months:m, days:d};
+}
+function today(){ const t = new Date(); return {d:t.getDate(), m:t.getMonth()+1, y:t.getFullYear()}; }
+const fmt = x => pad(x.d) + "." + pad(x.m) + "." + x.y;
+
+/* 1. Validate */
+function validatePin(input, ref){
+  const pin = String(input).trim().toUpperCase();
+  if (pin.length !== 11) return {valid:false, error:"The code must be exactly 11 characters (now " + pin.length + ")."};
+  if (!/^\d{6}[+\-ABCDEFUVWXY]\d{3}[0-9A-FHJ-NPR-Y]$/.test(pin))
+    return {valid:false, error:"Wrong format. Expected DDMMYY, a sign (+, - or A), three digits and a check character, like 131052-308T."};
+  const dd = pin.slice(0,6), sign = pin[6], zzz = pin.slice(7,10), q = pin[10];
+  const dt = checkDatePart(dd, sign);
+  if (!dt.ok) return {valid:false, error:dt.error};
+  const n = +zzz;
+  if (n < 2 || n > 899) return {valid:false, error:"Individual number " + zzz + " must be between 002 and 899."};
+  const exp = checkChar(dd, zzz);
+  if (q !== exp) return {valid:false, error:"Check character is wrong: it should be " + exp + ", not " + q + "."};
+  const birth = {d:dt.d, m:dt.m, y:dt.y};
+  if (ref.y < birth.y || (ref.y === birth.y && (ref.m < birth.m || (ref.m === birth.m && ref.d < birth.d))))
+    return {valid:false, error:"The birth date " + fmt(birth) + " is after the calculation date " + fmt(ref) + "."};
+  const a = ageBetween(birth, ref);
+  return {valid:true, sex: n % 2 ? "Male" : "Female", birth, age:a, ageByYear: ref.y - birth.y, ref};
+}
+
+/* 2. Create check character from initial part DDMMYYCZZZ */
+function createCheckChar(part){
+  const p = String(part).trim().toUpperCase();
+  if (!/^\d{6}[+\-ABCDEFUVWXY]\d{3}$/.test(p)) return {ok:false, error:"Wrong format. Expected 10 characters: DDMMYY, a sign, three digits, like 131052-308."};
+  const dt = checkDatePart(p.slice(0,6), p[6]);
+  if (!dt.ok) return {ok:false, error:dt.error};
+  const n = +p.slice(7);
+  if (n < 2 || n > 899) return {ok:false, error:"Individual number " + p.slice(7) + " must be between 002 and 899."};
+  return {ok:true, char: checkChar(p.slice(0,6), p.slice(7)), full: p + checkChar(p.slice(0,6), p.slice(7))};
+}
+
+/* UI helpers */
+const $ = id => document.getElementById(id);
+function show(el, ok, html){
+  el.hidden = false; el.className = "result " + (ok ? "ok" : "bad"); el.replaceChildren();
+  html.forEach(node => el.append(node));
+}
+function el(tag, text, cls){ const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+function dl(rows){ const d = document.createElement("dl"); rows.forEach(([k,v]) => { d.append(el("dt",k), el("dd",v)); }); return d; }
+
+$("ref").placeholder = fmt(today()).replace(/\./g, "/");
+
+$("check").addEventListener("click", () => {
+  let ref = today();
+  if ($("ref").value.trim()){
+    const r = parseDMY($("ref").value);
+    if (!r.ok) return show($("out1"), false, [el("b","Calculation date is not valid: ","v"), el("span", r.error)]);
+    ref = r;
+  }
+  const r = validatePin($("pin").value, ref);
+  if (!r.valid) return show($("out1"), false, [el("b","Is valid: false","v"), el("p", r.error)]);
+  const a = r.age;
+  show($("out1"), true, [el("b","Is valid: true","v"), dl([
+    ["Sex", r.sex],
+    ["Born", fmt(r.birth)],
+    ["Age", r.ageByYear + " (birth year difference), " + a.years + " full years"],
+    ["Exact age", a.years + " years " + a.months + " months " + a.days + " days"],
+    ["Calculated on", fmt(r.ref)]
+  ])]);
+});
+
+$("gen1").addEventListener("click", () => {
+  const r = createCheckChar($("part").value);
+  if (!r.ok) return show($("out2"), false, [el("b","No check character","v"), el("p", r.error)]);
+  show($("out2"), true, [el("b","Check character","v"), el("p", r.char, "big"), el("p","Full code: " + r.full)]);
+});
+
+$("gen2").addEventListener("click", () => {
+  const b = parseDMY($("dob").value);
+  const out = $("out3");
+  if (!b.ok) return show(out, false, [el("b","Birth date is not valid","v"), el("p", b.error)]);
+  const numText = $("num").value.trim();
+  if (!/^\d{1,3}$/.test(numText)) return show(out, false, [el("b","Individual number is not valid","v"), el("p","Enter digits only, from 2 to 899.")]);
+  const n = +numText;
+  if (n < 2 || n > 899) return show(out, false, [el("b","Individual number is not valid","v"), el("p","The number must be between 2 and 899.")]);
+  const sex = document.querySelector("input[name=sex]:checked").value;
+  if ((sex === "M") !== (n % 2 === 1)) return show(out, false, [el("b","Sex and number do not match","v"),
+    el("p", "Males get an odd number and females an even number. " + n + " is " + (n % 2 ? "odd" : "even") + "; choose " + (n % 2 ? "an even" : "an odd") + " number for " + (sex === "M" ? "male" : "female") + ".")]);
+  const auto = b.y < 1900 ? "+" : b.y < 2000 ? "-" : "A";
+  let sign = $("sign").value; if (sign === "auto") sign = auto;
+  if (SIGN_CENTURY[sign] !== Math.floor(b.y / 100) * 100)
+    return show(out, false, [el("b","Century sign does not match the birth year","v"), el("p", "Year " + b.y + " needs the sign " + auto + ".")]);
+  const part = pad(b.d) + pad(b.m) + pad(b.y % 100) + sign + pad(n, 3);
+  const r = createCheckChar(part);
+  if (!r.ok) return show(out, false, [el("b","Could not create the code","v"), el("p", r.error)]);
+  show(out, true, [el("b","Identity code","v"), el("p", r.full, "big"), dl([["Date part", pad(b.d)+pad(b.m)+pad(b.y%100)],["Century sign", sign],["Individual number", pad(n,3)],["Check character", r.char]])]);
+});
+
+/* Test cases */
+const T = [
+  ["131052-308T", "valid, Female, 68 y 7 m 13 d on 26.05.2021", () => validatePin("131052-308T", {d:26,m:5,y:2021}), r => r.valid && r.sex==="Female" && r.age.years===68 && r.age.months===7 && r.age.days===13 && r.ageByYear===69],
+  ["331052-308T", "invalid, day is wrong", () => validatePin("331052-308T", {d:26,m:5,y:2021}), r => !r.valid && /^Day is wrong/.test(r.error)],
+  ["310252-308T", "invalid, day or month incorrect", () => validatePin("310252-308T", {d:26,m:5,y:2021}), r => !r.valid && /^Day is wrong/.test(r.error)],
+  ["131052-308X", "invalid, wrong check character", () => validatePin("131052-308X", {d:26,m:5,y:2021}), r => !r.valid && /Check character/.test(r.error)],
+  ["290200A", "invalid, wrong length", () => validatePin("290200A", {d:26,m:5,y:2021}), r => !r.valid],
+  ["131052-308 (create)", "T", () => createCheckChar("131052-308"), r => r.ok && r.char === "T"],
+  ["290200A123 (create)", "2000 is a leap year, so 29.02.2000 works", () => createCheckChar("290200A123"), r => r.ok],
+  ["290200-123 (create)", "1900 is not a leap year, error", () => createCheckChar("290200-123"), r => !r.ok]
+];
+const tb = document.querySelector("#tests tbody");
+T.forEach(([inp, exp, run, test]) => {
+  const r = run(), tr = document.createElement("tr");
+  const res = r.valid === undefined ? (r.ok ? "check character " + r.char : r.error) : (r.valid ? "valid, " + r.sex + ", " + r.age.years + " y " + r.age.months + " m " + r.age.days + " d" : r.error);
+  const ok = test(r);
+  [inp, exp, res].forEach(t => { const td = document.createElement("td"); td.textContent = t; tr.append(td); });
+  const s = document.createElement("td"); s.textContent = ok ? "Pass" : "Fail"; s.className = ok ? "pass" : "fail"; tr.append(s);
+  tb.append(tr);
+});
+</script>
+</body>
+</html>
